@@ -11,6 +11,7 @@ import {
   CartesianGrid, Tooltip, BarChart, Bar
 } from 'recharts'
 import './index.css'
+import ProjectsPage from './features/projects/ProjectsPage'
 
 type Task = {
   id: number
