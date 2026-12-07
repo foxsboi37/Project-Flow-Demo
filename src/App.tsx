@@ -1,12 +1,12 @@
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   LayoutDashboard, FolderKanban, CheckSquare, Users,
   BarChart3, Settings, Search, Bell, Plus, ArrowUpRight,
   ArrowDownRight, MoreHorizontal, CalendarDays, Clock,
   CheckCircle2, Circle, Zap, Menu, X, ChevronDown,
-  Command
+  Command, Database, RotateCcw
 } from 'lucide-react'
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis,
@@ -18,15 +18,20 @@ import TasksPage from './features/tasks/TasksPage'
 import TeamPage from './features/team/TeamPage'
 import AnalyticsPage from './features/analytics/AnalyticsPage'
 
+type TaskStatus = 'To do' | 'In progress' | 'Completed'
+type TaskPriority = 'High' | 'Medium' | 'Low'
+
 type Task = {
   id: number
   title: string
   project: string
-  priority: 'High' | 'Medium' | 'Low'
+  priority: TaskPriority
   due: string
   completed: boolean
-  status?: 'To do' | 'In progress' | 'Completed'
+  status?: TaskStatus
 }
+
+const STORAGE_KEY = 'projectflow-demo-tasks-v1'
 
 const weeklyData = [
   { day: 'Mon', tasks: 12, completed: 8 },
@@ -142,14 +147,65 @@ const navItems = [
   { label: 'Analytics', icon: BarChart3 },
 ]
 
+function isTask(value: unknown): value is Task {
+  if (!value || typeof value !== 'object') return false
+
+  const task = value as Record<string, unknown>
+
+  return (
+    typeof task.id === 'number' &&
+    typeof task.title === 'string' &&
+    typeof task.project === 'string' &&
+    (task.priority === 'High' ||
+      task.priority === 'Medium' ||
+      task.priority === 'Low') &&
+    typeof task.due === 'string' &&
+    typeof task.completed === 'boolean' &&
+    (task.status === undefined ||
+      task.status === 'To do' ||
+      task.status === 'In progress' ||
+      task.status === 'Completed')
+  )
+}
+
+function loadSavedTasks(): Task[] {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+
+    if (!saved) return initialTasks
+
+    const parsed: unknown = JSON.parse(saved)
+
+    if (!Array.isArray(parsed)) return initialTasks
+
+    const validTasks = parsed.filter(isTask)
+
+    return validTasks.length === parsed.length
+      ? validTasks
+      : initialTasks
+  } catch {
+    return initialTasks
+  }
+}
+
 function App() {
   const [activePage, setActivePage] = useState('Overview')
-  const [tasks, setTasks] = useState<Task[]>(initialTasks)
+  const [tasks, setTasks] = useState<Task[]>(loadSavedTasks)
+  const [storageStatus, setStorageStatus] = useState('Checking browser storage')
   const [search, setSearch] = useState('')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [showNotifications, setShowNotifications] = useState(false)
   const [showNewTask, setShowNewTask] = useState(false)
   const [newTaskTitle, setNewTaskTitle] = useState('')
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
+      setStorageStatus('Saved in this browser')
+    } catch {
+      setStorageStatus('Browser storage unavailable')
+    }
+  }, [tasks])
 
   const completed = tasks.filter(task => task.completed).length
 
@@ -179,10 +235,7 @@ function App() {
     )
   }
 
-  function moveTask(
-    id: number,
-    status: 'To do' | 'In progress' | 'Completed'
-  ) {
+  function moveTask(id: number, status: TaskStatus) {
     setTasks(current =>
       current.map(task =>
         task.id === id
@@ -214,6 +267,17 @@ function App() {
 
     setNewTaskTitle('')
     setShowNewTask(false)
+  }
+
+  function resetDemoTasks() {
+    const confirmed = window.confirm(
+      'Reset all tasks to the original ProjectFlow sample data? Your current task changes will be replaced.'
+    )
+
+    if (!confirmed) return
+
+    setTasks(initialTasks)
+    setSearch('')
   }
 
   const pageContent =
@@ -552,6 +616,77 @@ function App() {
       <TeamPage />
     ) : activePage === 'Analytics' ? (
       <AnalyticsPage tasks={tasks} />
+    ) : activePage === 'Settings' ? (
+      <section className="settings-page">
+        <div className="eyebrow">
+          <span className="live-dot" /> WORKSPACE PREFERENCES
+        </div>
+
+        <h1>Settings</h1>
+        <p className="secondary-description">
+          Manage your local ProjectFlow demo data and browser storage.
+        </p>
+
+        <div className="panel settings-storage-card">
+          <div className="settings-storage-icon">
+            <Database size={22} />
+          </div>
+
+          <div className="settings-storage-copy">
+            <h2>Browser data storage</h2>
+            <p>
+              Your task changes are automatically saved on this device
+              using browser local storage.
+            </p>
+            <span className={
+              storageStatus === 'Saved in this browser'
+                ? 'storage-status storage-success'
+                : storageStatus === 'Browser storage unavailable'
+                  ? 'storage-status storage-error'
+                  : 'storage-status'
+            }>
+              <i /> {storageStatus}
+            </span>
+          </div>
+        </div>
+
+        <div className="panel settings-reset-card">
+          <div>
+            <h2>Reset sample tasks</h2>
+            <p>
+              Replace your saved tasks with the original ProjectFlow
+              sample tasks. This cannot be undone.
+            </p>
+          </div>
+
+          <button
+            className="select-btn settings-reset-button"
+            onClick={resetDemoTasks}
+          >
+            <RotateCcw size={15} /> Reset tasks
+          </button>
+        </div>
+
+        <div className="panel settings-data-card">
+          <h2>Current browser data</h2>
+          <div className="settings-data-row">
+            <span>Total saved tasks</span>
+            <strong>{tasks.length}</strong>
+          </div>
+          <div className="settings-data-row">
+            <span>Completed tasks</span>
+            <strong>{completed}</strong>
+          </div>
+          <div className="settings-data-row">
+            <span>Remaining tasks</span>
+            <strong>{tasks.length - completed}</strong>
+          </div>
+          <div className="settings-data-row">
+            <span>Storage key</span>
+            <code>{STORAGE_KEY}</code>
+          </div>
+        </div>
+      </section>
     ) : (
       <section className="panel secondary-page">
         <div className="eyebrow">
@@ -559,8 +694,7 @@ function App() {
         </div>
         <h1>{activePage}</h1>
         <p className="secondary-description">
-          Workspace settings are available in this demonstration.
-          Preferences and personalization features are coming soon.
+          Explore the {activePage.toLowerCase()} workspace.
         </p>
       </section>
     )
