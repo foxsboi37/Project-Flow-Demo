@@ -1,0 +1,256 @@
+
+.analytics-page {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+}
+
+.analytics-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.analytics-heading h1 {
+  margin: 9px 0 5px;
+  font-size: 29px;
+  letter-spacing: -1.1px;
+}
+
+.analytics-heading p {
+  margin: 0;
+  color: var(--muted, #8c9bb0);
+  font-size: 13px;
+}
+
+.analytics-period,
+.analytics-chart-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted, #a0aec0);
+  font-size: 11px;
+}
+
+.analytics-period {
+  padding: 10px 12px;
+  border: 1px solid var(--border, #28364b);
+  border-radius: 9px;
+}
+
+.analytics-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.analytics-stat {
+  padding: 17px;
+}
+
+.analytics-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted, #8c9bb0);
+  font-size: 12px;
+}
+
+.analytics-icon {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.analytics-blue {
+  background: #5798ff20;
+  color: #5798ff;
+}
+
+.analytics-green {
+  background: #34d39920;
+  color: #34d399;
+}
+
+.analytics-purple {
+  background: #a78bfa20;
+  color: #a78bfa;
+}
+
+.analytics-orange {
+  background: #f5a45d20;
+  color: #f5a45d;
+}
+
+.analytics-stat > strong {
+  display: block;
+  margin-top: 13px;
+  font-size: 27px;
+  letter-spacing: -0.8px;
+}
+
+.analytics-stat > small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted, #718096);
+  font-size: 10px;
+}
+
+.analytics-trend-panel,
+.analytics-chart-panel,
+.analytics-project-panel {
+  padding: 19px;
+}
+
+.analytics-chart-tag {
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #5798ff15;
+  color: #80b1ff;
+}
+
+.analytics-large-chart {
+  height: 270px;
+  margin-top: 15px;
+}
+
+.analytics-legend {
+  display: flex;
+  gap: 20px;
+  padding-top: 10px;
+  color: var(--muted, #8c9bb0);
+  font-size: 10px;
+}
+
+.analytics-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.analytics-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.analytics-legend-blue {
+  background: #5798ff;
+}
+
+.analytics-legend-green {
+  background: #34d399;
+}
+
+.analytics-chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.analytics-pie-wrap {
+  height: 240px;
+  margin-top: 8px;
+}
+
+.analytics-priority-chart {
+  height: 240px;
+  margin-top: 8px;
+}
+
+.analytics-project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  margin-top: 20px;
+}
+
+.analytics-project-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(100px, 2fr) 42px;
+  align-items: center;
+  gap: 17px;
+}
+
+.analytics-project-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.analytics-project-label strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.analytics-project-label span {
+  color: var(--muted, #8c9bb0);
+  font-size: 10px;
+}
+
+.analytics-project-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #26364d;
+}
+
+.analytics-project-track div {
+  height: 100%;
+  border-radius: inherit;
+  background: #5798ff;
+}
+
+.analytics-project-percent {
+  text-align: right;
+  font-size: 12px;
+}
+
+.analytics-empty {
+  padding: 25px 0 8px;
+  color: var(--muted, #8c9bb0);
+  font-size: 12px;
+}
+
+@media (max-width: 950px) {
+  .analytics-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .analytics-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .analytics-chart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-project-row {
+    grid-template-columns: 1fr 40px;
+    gap: 8px 12px;
+  }
+
+  .analytics-project-track {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .analytics-project-percent {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .analytics-large-chart {
+    height: 230px;
+  }
+}
